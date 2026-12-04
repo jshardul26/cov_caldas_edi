@@ -171,6 +171,8 @@ def main():
     ck=torch.load(checkpoint,map_location=DEVICE); model.load_state_dict(ck["state_dict"])
     outputs=[]
     for split,loader in loaders.items():
+        if split=="train":  # sampler loader is shuffled+augmented; rebuild a deterministic one for evaluation
+            loader=DataLoader(Rows(splits["train"],xmap["train"],mode=="fusion",False),batch_size=args.batch_size,shuffle=False,num_workers=0)
         y,p=predict(model,loader,mode); patient=patient_predictions(splits[split],y,p)
         row={"model":mode,"split":split,**metrics(patient.label,patient.probability_positive),"n_images":len(splits[split])}; outputs.append(row)
         patient.to_csv(outdir/f"{split}_predictions.csv",index=False)

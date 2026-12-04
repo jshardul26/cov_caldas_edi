@@ -350,10 +350,6 @@ def main():
             f"--- Epoch {epoch}/{CONFIG['max_epochs']} ---",
             flush=True
         )
-        history.append({"epoch": epoch, "train_loss": train_loss,
-                        "train_auc": train_auc, "val_loss": val_loss,
-                        "val_auc": val_auc})
-
         train_loss, train_auc, _, _ = run_epoch(
             model,
             train_loader,
@@ -374,6 +370,9 @@ def main():
                                   "probability": val_probs})
         val_patient = val_frame.groupby("patient_id", as_index=False).agg(label=("label", "first"), probability=("probability", "mean"))
         val_auc = roc_auc_score(val_patient["label"], val_patient["probability"])
+        history.append({"epoch": epoch, "train_loss": train_loss,
+                        "train_auc": train_auc, "val_loss": val_loss,
+                        "val_auc": val_auc})
 
         print(
             f"Epoch {epoch:2d}: "

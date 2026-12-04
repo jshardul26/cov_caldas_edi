@@ -67,7 +67,10 @@ if st.button("Run model"):
     elif mode in ("fusion","image") and uploaded is None: st.error("Upload a chest X-ray for image inference.")
     else:
         try:
-            model,ck=load_model(str(path),mode); m=None if mode=="image" else metadata_tensor(ck)
+            model,ck=load_model(str(path),mode)
+            _n=ck.get("image_norm_stats") or ck.get("normalization_stats")
+            if _n: set_normalization_stats(*_n)
+            m=None if mode=="image" else metadata_tensor(ck)
             if mode=="mlp":
                 with torch.no_grad(): prob=torch.sigmoid(model(m))[0].item()
             else:

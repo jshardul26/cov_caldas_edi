@@ -121,9 +121,9 @@ def run_model(name, model, train, val, test, save=True):
         raise ValueError(f"Training split has one class only; cannot fit {name}.")
     model.fit(X_train, y_train)
 
+    model_dir = ARTIFACTS / name.lower()
     # Save each estimator separately so it can be loaded without retraining.
     if save:
-        model_dir = ARTIFACTS / name.lower()
         model_dir.mkdir(parents=True, exist_ok=True)
         joblib.dump(model, model_dir / "model.joblib")
         with open(model_dir / "config.json", "w", encoding="utf-8") as f:
@@ -137,10 +137,11 @@ def run_model(name, model, train, val, test, save=True):
     for split_name, frame in (("train", train), ("val", val), ("test", test)):
         proba = model.predict_proba(frame[FEATURES])[:, 1]
         results.append(evaluate(model, frame[FEATURES], frame["label"], split_name))
-        pd.DataFrame({"patient_id": frame["patient_id"].to_numpy(),
-                      "label": frame["label"].to_numpy(),
-                      "probability_positive": proba}).to_csv(
-                          model_dir / f"{split_name}_predictions.csv", index=False)
+        if save:
+            pd.DataFrame({"patient_id": frame["patient_id"].to_numpy(),
+                          "label": frame["label"].to_numpy(),
+                          "probability_positive": proba}).to_csv(
+                              model_dir / f"{split_name}_predictions.csv", index=False)
 
     if hasattr(model, "coef_"):
         print(f"  Coefficients: age={model.coef_[0][0]:.4f}  sex_M={model.coef_[0][1]:.4f}")
