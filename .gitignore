@@ -1,17 +1,79 @@
-data/raw/
-data/processed/
+# ---------- Python / environments ----------
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.mypy_cache/
+*.egg-info/
+
+# ---------- Secrets ----------
+.env
+.env.*
+
+# ---------- Data (patient / clinical imaging: never commit) ----------
+# "**/" makes each rule match at any depth, including inside ge_npy_fusion/
+**/data/raw/
+**/data/processed/
+ge_npy_fusion/data/
+*.zip
+*.7z
+*.tar
+*.gz
+*.npy
+*.npz
+*.dcm
+*.nii
+*.nii.gz
+*.h5
+*.hdf5
+*.parquet
+
+# ---------- Model outputs and checkpoints ----------
+# Listed by folder so source code under src/models/ stays tracked
 models/checkpoints/
 models/metadata_baselines/
 models/metadata_mlp/
 models/fusion/
-reports/baselines/*.csv
-reports/eda/*.csv
-reports/figures/*.png
-__pycache__/
-*.pyc
-*.zip
-.env
-.venv/
-venv/
-.pytest_cache/
+ge_npy_fusion/models/
+*.pt
+*.pth
+*.ckpt
+*.joblib
+*.pkl
+
+# ---------- Reports with per-patient or per-image rows ----------
+**/reports/baselines/*.csv
+**/reports/eda/*.csv
+**/reports/figures/*.png
+
+# ---------- Logs and scratch files ----------
+*_log.txt
+dry_*.txt
+*.log
+
+# ---------- App / OS / editor ----------
 app/__pycache__/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# ---------- Extra experiment / scratch folders ----------
+ge_experiment_npy*/
+ge_robust_s*/
+*_legacy_backup/
+**/reports/eda/failed_mask_variants/
+**/reports/eda/lung_mask_samples/
+
+# ---------- Root scratch notes (probe output may contain patient IDs) ----------
+/detect_pos.txt
+/fusion_run.txt
+/npy_scanner_pos.txt
+/plan.txt
+/probe_*.txt
+/same_patients*.txt
+/verify_*.txt
+
+src/data_processing/*.csv
